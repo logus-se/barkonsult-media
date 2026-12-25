@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-postsignatur Barkonsult</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; color: #222; margin: 0; line-height: 1.5; background: #f6f6f4; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  .top { background: #fff; border-bottom: 1px solid #e2e2e2; }
+  .top .wrap { padding-top: 18px; padding-bottom: 18px; }
+  .top img { display: block; height: 28px; width: auto; }
+  main.wrap { padding-top: 28px; padding-bottom: 48px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 28px 0 12px; }
+  .card > h2:first-child { margin-top: 0; }
+  .lead { color: #555; margin: 0 0 24px; }
+  .cols { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start; }
+  @media (min-width: 900px) { .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .card { background: #fff; border: 1px solid #e2e2e2; border-radius: 8px; padding: 20px 24px; }
+  form { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 10px 14px; align-items: center; margin: 0; }
+  @media (max-width: 520px) { form { grid-template-columns: 1fr; gap: 4px; } form label { margin-top: 8px; } .hint { grid-column: 1 !important; } }
+  label { font-weight: 600; font-size: 14px; }
+  label.check { font-weight: normal; }
+  input, select { font: inherit; padding: 6px 8px; border: 1px solid #888; border-radius: 4px; min-width: 0; }
+  .hint { grid-column: 2; font-size: 13px; color: #555; margin-top: -6px; }
+  .hint:empty { display: none; }
+  .hint.err { color: #b3261e; font-weight: 600; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid #ccc; margin-bottom: 16px; }
+  .tabs button { font: inherit; font-size: 14px; font-weight: 600; background: none; color: #555; border: 0; border-bottom: 3px solid transparent; padding: 6px 12px; margin: 0 0 -1px; border-radius: 0; cursor: pointer; }
+  .tabs button[aria-selected="true"] { color: #111; border-bottom-color: #111; }
+  .preview { border: 1px solid #ccc; border-radius: 6px; padding: 20px; background: #fff; overflow-x: auto; }
+  .ptext { font: 14px/1.5 Arial, sans-serif; white-space: pre-wrap; margin: 0; }
+  .copy { font: inherit; font-weight: 600; padding: 8px 16px; border: 0; border-radius: 4px; background: #111; color: #fff; cursor: pointer; margin-top: 12px; }
+  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #1a5fb4; outline-offset: 2px; }
+  .status { display: block; margin-top: 8px; font-size: 14px; }
+  .status:empty { display: none; }
+  .status.err { color: #b3261e; font-weight: 600; }
+  .status.ok { color: #1e6b30; font-weight: 600; }
+  input[aria-invalid="true"] { border-color: #b3261e; box-shadow: 0 0 0 1px #b3261e; }
+  .intro { margin: 0 0 12px; font-size: 14px; color: #555; }
+  .opt { display: block; margin-top: 24px; font-size: 14px; }
+  #replyBox { margin-top: 8px; }
+  ol { padding-left: 22px; margin: 0; }
+  ol li { margin-bottom: 6px; }
+  .flash { animation: flash 1.2s ease-out; }
+  @keyframes flash { from { background: #fff4d6; } to { background: transparent; } }
+  @media (prefers-reduced-motion: reduce) { .flash { animation: none; } }
+  details { margin-top: 24px; font-size: 14px; color: #444; }
+  summary { cursor: pointer; font-weight: 600; }
+  details ul { margin-top: 8px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><img src="data:image/png;base64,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" alt="Barkonsult" width="157" height="28"></div></header>
+<main class="wrap">
+<h1 data-t="h1"></h1>
+<p class="lead" data-t="lead"></p>
+
+<div class="cols">
+<section class="card">
+<h2 data-t="s1"></h2>
+<form id="f" autocomplete="off">
+  <label for="company" data-t="lCountry"></label>
+  <select id="company">
+    <option value="SE">Sverige</option>
+    <option value="NO">Norge</option>
+    <option value="DK">Danmark</option>
+  </select>
+  <label for="name" data-t="lName"></label>
+  <input id="name" value="" aria-required="true" aria-describedby="hint-name">
+  <div class="hint" id="hint-name" data-t="hName"></div>
+  <label for="title" data-t="lTitle"></label>
+  <input id="title" value="">
+  <label for="mobile" data-t="lMobile"></label>
+  <input id="mobile" value="" inputmode="tel" aria-describedby="hint-mobile">
+  <div class="hint" id="hint-mobile" data-t="hMobile"></div>
+  <label for="showphone" data-t="lPhone"></label>
+  <label class="check"><input type="checkbox" id="showphone"> <span data-t="cPhone"></span></label>
+  <label for="email" data-t="lEmail"></label>
+  <input id="email" value="" type="email" aria-describedby="hint-email">
+  <div class="hint" id="hint-email" data-t="hEmail"></div>
+</form>
+</section>
+
+<section class="card">
+<h2 data-t="s2"></h2>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" id="tab-desk" aria-controls="p-desk" aria-selected="true" data-t="tabDesk"></button>
+  <button type="button" role="tab" id="tab-mob" aria-controls="p-mob" aria-selected="false" tabindex="-1" data-t="tabMob"></button>
+</div>
+
+<div role="tabpanel" id="p-desk" aria-labelledby="tab-desk">
+  <div class="preview" id="preview"></div>
+  <button type="button" class="copy" id="copy" data-t="bCopy"></button><span id="status" class="status" role="status"></span>
+  <label class="check opt"><input type="checkbox" id="useReply" aria-controls="replyBox"> <span data-t="cReply"></span></label>
+  <div id="replyBox" hidden>
+    <p class="intro" data-t="replyIntro"></p>
+    <div class="preview" id="previewReply"></div>
+    <button type="button" class="copy" id="copyReply" data-t="bCopyReply"></button><span id="status3" class="status" role="status"></span>
+  </div>
+  <h2 data-t="s3"></h2>
+  <ol id="steps"></ol>
+</div>
+
+<div role="tabpanel" id="p-mob" aria-labelledby="tab-mob" hidden>
+  <p class="intro" data-t="mobIntro"></p>
+  <div class="preview"><pre class="ptext" id="ptext"></pre></div>
+  <button type="button" class="copy" id="copyText" data-t="bCopyText"></button><span id="status2" class="status" role="status"></span>
+  <h2 data-t="s3m"></h2>
+  <ol id="stepsM" data-t="stepsM"></ol>
+</div>
+</section>
+</div>
+
+<details>
+  <summary data-t="hWhy"></summary>
+  <ul data-t="why"></ul>
+</details>
+</main>
+
+<script>
+// Signaturgenerator för Barkonsult. Allt körs i webbläsaren, inget sparas.
+//
+// Loggan länkas från media.barkonsult.se i stället för att bäddas in: inbäddade data:-bilder gör att
+// Outlook på webben skickar mejlet med trasig MIME-struktur (mottagaren ser bara text). Sidans egen
+// header får ha loggan inbäddad – problemet gäller bara mejl. Filen är 420×75 px och visas i halv storlek.
+const LOGO = { src: 'https://media.barkonsult.se/email/logo.png', w: 210, h: 37 };
+
+const CO = {
+  SE: { phone: '+46 8 644 60 40', web: 'barkonsult.se', street: 'Upplagsvägen 25-27', city: '117 55 Stockholm', phoneLabel: 'Växel' },
+  NO: { phone: '+47 22 79 42 39', web: 'barkonsult.no', street: 'Nils Hansens vei 14', city: '0667 Oslo', phoneLabel: 'Sentralbord' },
+  DK: { phone: '+45 36 72 72 11', web: 'barkonsult.dk', street: 'Lergravsvej 61', city: '2300 København S', phoneLabel: 'Hovednummer' },
+};
+
+const $ = id => document.getElementById(id);
+const country = () => $('company').value;
+const texts = () => T[country()];
+
+// Sidans texter per land: svenska, norska (bokmål) och danska.
+const T = {
+  SE: {
+    lang: 'sv', title: 'E-postsignatur Barkonsult', h1: 'E-postsignatur Barkonsult',
+    lead: 'Tre steg: fyll i, kopiera och klistra in i Outlook.',
+    s1: '1. Fyll i dina uppgifter', s2: '2. Kopiera signaturen', s3: '3. Klistra in i Outlook', s3m: '3. Klistra in i Outlook-appen',
+    tabDesk: 'Dator', tabMob: 'Mobil',
+    lCountry: 'Land', lName: 'Namn', hName: 'Obligatoriskt.', pName: 'Förnamn Efternamn', lTitle: 'Titel', pTitle: 't.ex. Key Account Manager',
+    lMobile: 'Mobil', pMobile: '+46 70 123 45 67', hMobile: 'Skriv numret hur du vill – det formateras automatiskt. Lämna tomt för att inte visa något.',
+    lPhone: 'Växelnummer', cPhone: 'Visa bolagets växelnummer',
+    lEmail: 'E-post', pEmail: 'fornamn.efternamn@barkonsult.se', hEmail: 'Valfritt. Det räcker att skriva början, t.ex. fornamn.efternamn.',
+    cReply: 'Använd en kortare signatur när du svarar (valfritt)', replyIntro: 'I svar räcker namn, titel och mobil – resten finns redan längre upp i tråden.', bCopyReply: 'Kopiera svarssignaturen',
+    bCopy: 'Kopiera signaturen', bCopyText: 'Kopiera textsignaturen',
+    mobIntro: 'Outlook-appen i mobilen klarar bara en enkel textsignatur. Öppna gärna den här sidan i mobilen.',
+    copied: 'Kopierad. Följ steg 3 nedan.', selected: 'Signaturen är markerad – kopiera den (Ctrl+C) och följ steg 3 nedan.',
+    needName: 'Fyll i ditt namn först.', badPhone: 'Mobilnumret ser inte rätt ut. Kontrollera antalet siffror eller lämna fältet tomt.', badEmail: 'E-postadressen ser inte rätt ut. Rätta den eller lämna fältet tomt.',
+    steps: {
+      stepOpen: '<strong>Nya Outlook och Outlook på webben:</strong> Inställningar (kugghjulet) &gt; Konton &gt; Signaturer. <strong>Klassiska Outlook</strong> (har fliken Arkiv uppe till vänster): Arkiv &gt; Alternativ &gt; E-post &gt; Signaturer.',
+      stepClear: 'Ta bort den gamla signaturen helt (markera allt med Ctrl+A och tryck Delete), så att inga gamla länkar ligger kvar.',
+      stepCreate: 'Skapa en ny signatur som heter <em>Barkonsult</em> och klistra in signaturen (Ctrl+V).',
+      stepReply: 'Kopiera svarssignaturen ovan, skapa en signatur som heter <em>Barkonsult svar</em> och klistra in den.',
+      stepChoose: 'Välj <em>Barkonsult</em> för nya meddelanden och <em>Barkonsult svar</em> för svar/vidarebefordran. Spara.',
+      stepTest: 'Skicka ett testmejl till en kollega och klicka på din e-postadress i signaturen: det ska öppnas ett mejl till dig själv.',
+      stepChooseOne: 'Välj <em>Barkonsult</em> både för nya meddelanden och för svar/vidarebefordran. Spara.',
+    },
+    stepsM: ['Öppna Outlook-appen, tryck på din profilbild uppe till vänster och sedan på kugghjulet (Inställningar).',
+      'Tryck på <strong>Signatur</strong>, ta bort den gamla texten och klistra in.'],
+    hWhy: 'Varför ser signaturen ut så här?',
+    why: ['Uppgifterna är text, inte en bild. Då går de att kopiera och klicka på, och de syns även när mottagaren har blockerat bilder.',
+      'Loggan är den enda bilden. Den hämtas från Barkonsults server när mejlet öppnas, eftersom en bild som skickas med i mejlet kan göra att mottagaren bara ser text.',
+      'Länkarna sitter bara på sina egna ord. Annars kan länken följa med när du skriver vidare under signaturen.',
+      'Ingen banner ingår. Vill du lägga till en, till exempel för Three Cents, lägg den sist. Tryck sedan Enter och ta bort länken på den nya raden, så att den inte följer med i texten du skriver.'],
+  },
+  NO: {
+    lang: 'nb', title: 'E-postsignatur Barkonsult', h1: 'E-postsignatur Barkonsult',
+    lead: 'Tre trinn: fyll inn, kopier og lim inn i Outlook.',
+    s1: '1. Fyll inn opplysningene dine', s2: '2. Kopier signaturen', s3: '3. Lim inn i Outlook', s3m: '3. Lim inn i Outlook-appen',
+    tabDesk: 'Datamaskin', tabMob: 'Mobil',
+    lCountry: 'Land', lName: 'Navn', pName: 'Fornavn Etternavn', hName: 'Obligatorisk.', lTitle: 'Tittel', pTitle: 'f.eks. Key Account Manager',
+    lMobile: 'Mobil', pMobile: '+47 400 00 000', hMobile: 'Skriv nummeret som du vil – det formateres automatisk. La feltet stå tomt for ikke å vise noe.',
+    lPhone: 'Sentralbord', cPhone: 'Vis selskapets sentralbordnummer',
+    lEmail: 'E-post', pEmail: 'fornavn@barkonsult.no', hEmail: 'Valgfritt. Det holder å skrive begynnelsen, f.eks. fornavn.',
+    cReply: 'Bruk en kortere signatur når du svarer (valgfritt)', replyIntro: 'I svar holder det med navn, tittel og mobil – resten står allerede lenger opp i tråden.', bCopyReply: 'Kopier svarsignaturen',
+    bCopy: 'Kopier signaturen', bCopyText: 'Kopier tekstsignaturen',
+    mobIntro: 'Outlook-appen på mobilen støtter bare en enkel tekstsignatur. Åpne gjerne denne siden på mobilen.',
+    copied: 'Kopiert. Følg trinn 3 nedenfor.', selected: 'Signaturen er markert – kopier den (Ctrl+C) og følg trinn 3 nedenfor.',
+    needName: 'Fyll inn navnet ditt først.', badPhone: 'Mobilnummeret ser ikke riktig ut. Kontroller antall sifre eller la feltet stå tomt.', badEmail: 'E-postadressen ser ikke riktig ut. Rett den eller la feltet stå tomt.',
+    steps: {
+      stepOpen: '<strong>Nye Outlook og Outlook på nettet:</strong> Innstillinger (tannhjulet) &gt; Kontoer &gt; Signaturer. <strong>Klassisk Outlook</strong> (har fanen Fil øverst til venstre): Fil &gt; Alternativer &gt; E-post &gt; Signaturer.',
+      stepClear: 'Slett den gamle signaturen helt (merk alt med Ctrl+A og trykk Delete), slik at ingen gamle lenker blir liggende igjen.',
+      stepCreate: 'Opprett en ny signatur som heter <em>Barkonsult</em> og lim inn signaturen (Ctrl+V).',
+      stepReply: 'Kopier svarsignaturen over, opprett en signatur som heter <em>Barkonsult svar</em> og lim den inn.',
+      stepChoose: 'Velg <em>Barkonsult</em> for nye meldinger og <em>Barkonsult svar</em> for svar/videresending. Lagre.',
+      stepTest: 'Send en testmelding til en kollega og klikk på e-postadressen din i signaturen: det skal åpnes en e-post til deg selv.',
+      stepChooseOne: 'Velg <em>Barkonsult</em> både for nye meldinger og for svar/videresending. Lagre.',
+    },
+    stepsM: ['Åpne Outlook-appen, trykk på profilbildet øverst til venstre og deretter på tannhjulet (Innstillinger).',
+      'Trykk på <strong>Signatur</strong>, slett den gamle teksten og lim inn.'],
+    hWhy: 'Hvorfor ser signaturen slik ut?',
+    why: ['Opplysningene er tekst, ikke et bilde. Da kan de kopieres og klikkes på, og de vises også når mottakeren har blokkert bilder.',
+      'Logoen er det eneste bildet. Den hentes fra Barkonsults server når e-posten åpnes, fordi et bilde som sendes med i e-posten kan føre til at mottakeren bare ser tekst.',
+      'Lenkene ligger bare på sine egne ord. Ellers kan lenken bli med når du skriver videre under signaturen.',
+      'Ingen banner er med. Vil du legge til en, for eksempel for Three Cents, legg den sist. Trykk så Enter og fjern lenken på den nye linjen, slik at den ikke blir med i teksten du skriver.'],
+  },
+  DK: {
+    lang: 'da', title: 'E-mailsignatur Barkonsult', h1: 'E-mailsignatur Barkonsult',
+    lead: 'Tre trin: udfyld, kopiér og indsæt i Outlook.',
+    s1: '1. Udfyld dine oplysninger', s2: '2. Kopiér signaturen', s3: '3. Indsæt i Outlook', s3m: '3. Indsæt i Outlook-appen',
+    tabDesk: 'Computer', tabMob: 'Mobil',
+    lCountry: 'Land', lName: 'Navn', pName: 'Fornavn Efternavn', hName: 'Obligatorisk.', lTitle: 'Titel', pTitle: 'f.eks. Key Account Manager',
+    lMobile: 'Mobil', pMobile: '+45 20 00 00 00', hMobile: 'Skriv nummeret, som du vil – det formateres automatisk. Lad feltet stå tomt for ikke at vise noget.',
+    lPhone: 'Hovednummer', cPhone: 'Vis firmaets hovednummer',
+    lEmail: 'E-mail', pEmail: 'fornavn@barkonsult.dk', hEmail: 'Valgfrit. Det er nok at skrive begyndelsen, f.eks. fornavn.',
+    cReply: 'Brug en kortere signatur, når du svarer (valgfrit)', replyIntro: 'I svar er navn, titel og mobil nok – resten står allerede længere oppe i tråden.', bCopyReply: 'Kopiér svarsignaturen',
+    bCopy: 'Kopiér signaturen', bCopyText: 'Kopiér tekstsignaturen',
+    mobIntro: 'Outlook-appen på mobilen understøtter kun en enkel tekstsignatur. Åbn gerne denne side på mobilen.',
+    copied: 'Kopieret. Følg trin 3 nedenfor.', selected: 'Signaturen er markeret – kopiér den (Ctrl+C), og følg trin 3 nedenfor.',
+    needName: 'Udfyld dit navn først.', badPhone: 'Mobilnummeret ser ikke rigtigt ud. Kontrollér antallet af cifre, eller lad feltet stå tomt.', badEmail: 'E-mailadressen ser ikke rigtig ud. Ret den, eller lad feltet stå tomt.',
+    steps: {
+      stepOpen: '<strong>Nye Outlook og Outlook på nettet:</strong> Indstillinger (tandhjulet) &gt; Konti &gt; Signaturer. <strong>Klassisk Outlook</strong> (har fanen Filer øverst til venstre): Filer &gt; Indstillinger &gt; Mail &gt; Signaturer.',
+      stepClear: 'Slet den gamle signatur helt (markér alt med Ctrl+A og tryk Delete), så der ikke ligger gamle links tilbage.',
+      stepCreate: 'Opret en ny signatur, der hedder <em>Barkonsult</em>, og indsæt signaturen (Ctrl+V).',
+      stepReply: 'Kopiér svarsignaturen ovenfor, opret en signatur, der hedder <em>Barkonsult svar</em>, og indsæt den.',
+      stepChoose: 'Vælg <em>Barkonsult</em> til nye meddelelser og <em>Barkonsult svar</em> til svar/videresendelse. Gem.',
+      stepTest: 'Send en testmail til en kollega og klik på din e-mailadresse i signaturen: der skal åbnes en mail til dig selv.',
+      stepChooseOne: 'Vælg <em>Barkonsult</em> både til nye meddelelser og til svar/videresendelse. Gem.',
+    },
+    stepsM: ['Åbn Outlook-appen, tryk på dit profilbillede øverst til venstre og derefter på tandhjulet (Indstillinger).',
+      'Tryk på <strong>Signatur</strong>, slet den gamle tekst, og indsæt.'],
+    hWhy: 'Hvorfor ser signaturen sådan ud?',
+    why: ['Oplysningerne er tekst, ikke et billede. Så kan de kopieres og klikkes på, og de vises også, når modtageren har blokeret billeder.',
+      'Logoet er det eneste billede. Det hentes fra Barkonsults server, når mailen åbnes, fordi et billede, der sendes med i mailen, kan betyde, at modtageren kun ser tekst.',
+      'Linkene sidder kun på deres egne ord. Ellers kan linket komme med, når du skriver videre under signaturen.',
+      'Der er ingen banner med. Vil du tilføje en, for eksempel for Three Cents, så læg den sidst. Tryk derefter Enter, og fjern linket på den nye linje, så det ikke kommer med i den tekst, du skriver.'],
+  },
+};
+// ---------- Språk ----------
+
+// Steg 3 för datorn: med eller utan separat svarssignatur.
+function renderSteps() {
+  const st = texts().steps;
+  const list = $('useReply').checked
+    ? [st.stepOpen, st.stepClear, st.stepCreate, st.stepReply, st.stepChoose, st.stepTest]
+    : [st.stepOpen, st.stepClear, st.stepCreate, st.stepChooseOne, st.stepTest];
+  $('steps').innerHTML = list.map(x => `<li>${x}</li>`).join('');
+}
+
+function applyLang() {
+  const t = texts();
+  document.documentElement.lang = t.lang;
+  document.title = t.title;
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const v = t[el.dataset.t];
+    el.innerHTML = Array.isArray(v) ? v.map(x => `<li>${x}</li>`).join('') : v;
+  });
+  $('name').placeholder = t.pName;
+  $('title').placeholder = t.pTitle;
+  $('mobile').placeholder = t.pMobile;
+  $('email').placeholder = t.pEmail;
+  renderSteps();
+}
+
+// ---------- Inmatning: tvätt och kontroll ----------
+
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const tel = s => s.replace(/[^+\d]/g, '');
+
+// Telefonnummer i internationellt format med landets gruppering.
+// Godtar t.ex. 0700454878, 070-045 48 78, +46700454878, 0046 70..., 46371645 (NO), 20123456 (DK).
+// Nummer som inte går att tolka lämnas som de skrevs; okPhone stoppar dem vid kopiering.
+const CC = { SE: '46', NO: '47', DK: '45' };
+const SE_AREA2 = new Set(['11', '13', '16', '18', '19', '21', '23', '26', '31', '33', '35', '36', '40', '42', '44', '46', '54', '60', '63', '90']);
+
+function group(digits, sizes) {
+  const out = [];
+  let p = 0;
+  for (const k of sizes) { out.push(digits.slice(p, p + k)); p += k; }
+  if (p < digits.length) out.push(digits.slice(p));
+  return out.filter(Boolean).join(' ');
+}
+
+function fmtPhone(raw, cc) {
+  let d = raw.replace(/[^\d+]/g, '');
+  if (!d) return '';
+  if (d.startsWith('00')) d = '+' + d.slice(2);
+  if (!d.startsWith('+')) {
+    if (cc === 'SE' && d.startsWith('0')) d = '+46' + d.slice(1);
+    else if (d.length === 8 && cc !== 'SE') d = '+' + CC[cc] + d;
+    else if (/^(46|47|45)/.test(d) && d.length >= 10) d = '+' + d;
+    else return raw.trim();
+  }
+  const code = d.slice(1, 3);
+  const n = d.slice(3).replace(/^0/, '');
+  if (code === '46') {
+    if (n.length < 7 || n.length > 9) return raw.trim();
+    // Riktnummer: 08 = 1 siffra, mobil (07x) och tvåsiffriga riktnummer = 2, övriga (t.ex. 0480) = 3.
+    const area = n.startsWith('8') ? 1 : (n.startsWith('7') || SE_AREA2.has(n.slice(0, 2))) ? 2 : 3;
+    const rest = n.slice(area);
+    const sizes = { 5: [3, 2], 6: [2, 2, 2], 7: [3, 2, 2], 8: [3, 3, 2] }[rest.length] || [3, 2, 2];
+    return `+46 ${n.slice(0, area)} ${group(rest, sizes)}`;
+  }
+  if (code === '47' && n.length === 8) return `+47 ${/^[49]/.test(n) ? group(n, [3, 2, 3]) : group(n, [2, 2, 2, 2])}`;
+  if (code === '45' && n.length === 8) return `+45 ${group(n, [2, 2, 2, 2])}`;
+  return raw.trim();   // andra länder: som användaren skrev
+}
+
+// Rimligt antal siffror: Sverige 7–9 efter landskoden, Norge och Danmark 8, övriga länder 7–15 totalt.
+function okPhone(raw, cc) {
+  if (!raw.trim()) return true;
+  const d = tel(fmtPhone(raw, cc));
+  if (!d.startsWith('+')) return false;
+  const n = d.slice(3);
+  if (d.startsWith('+46')) return n.length >= 7 && n.length <= 9;
+  if (d.startsWith('+47') || d.startsWith('+45')) return n.length === 8;
+  return d.length - 1 >= 7 && d.length - 1 <= 15;
+}
+
+// Bara början av adressen ifylld -> lägg till landets domän.
+const fullEmail = (raw, cc) => {
+  const v = raw.trim();
+  return v && !v.includes('@') ? `${v}@${CO[cc].web}` : v;
+};
+const okEmail = v => !v || /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(v);
+
+// Versalslarv rättas när man lämnar fältet.
+// Namn: varje ord får stor begynnelsebokstav ("jOHn birde" -> "John Birde"). Orörda: småord som von/af/de
+// (utom först), dubbelversala namn som McDonald och LeBlanc samt initialer som J.D.
+// Titel: stor första bokstav och uppenbart slarv rättas ("konsult", "KOnsul" -> "Konsult", "Konsul");
+// förkortningar och resten av titeln lämnas ("KAM", "IT-chef", "Key Account Manager").
+const PARTICLES = new Set(['von', 'af', 'de', 'van', 'der', 'den', 'la', 'le', 'du', 'da', 'di', 'ter', 'zu']);
+const cap = w => w.charAt(0).toLocaleUpperCase() + w.slice(1).toLocaleLowerCase();
+const squash = s => s.trim().replace(/\s+/g, ' ');
+const fixShift = s => s.replace(/\p{Lu}{2,}\p{Ll}+|\b\p{Ll}\p{Lu}{2,}\b/gu, cap);
+
+function fixNameWord(w, first) {
+  if (!first && PARTICLES.has(w.toLocaleLowerCase())) return w.toLocaleLowerCase();
+  if (/^\p{Lu}\p{Ll}+\p{Lu}\p{Ll}+$/u.test(w)) return w;   // McDonald, LeBlanc
+  if (w.includes('.')) return w.toLocaleUpperCase();         // initialer
+  return cap(w);
+}
+const fixName = raw => squash(raw).split(/([ -])/)
+  .map((w, i) => (w === ' ' || w === '-' || !w) ? w : fixNameWord(w, i === 0))
+  .join('');
+const upperFirst = s => s.charAt(0).toLocaleUpperCase() + s.slice(1);
+const fixTitle = raw => upperFirst(fixShift(squash(raw)));
+
+// ---------- Signaturerna ----------
+
+const FONT = 'font-family:Arial,sans-serif;font-size:14px;line-height:19px;color:#000000;';
+const LINK = 'color:#000000;text-decoration:none;';
+const row = (inner, pad) => `<tr><td style="${FONT}${pad ? 'padding-bottom:14px;' : ''}">${inner}</td></tr>`;
+const table = rows => `<table cellpadding="0" cellspacing="0" border="0" style="${FONT}">${rows}</table><br>`;
+// Textrader i block, ett tomt fält hoppas över och blocken skiljs av en tom rad.
+const lines = (...blocks) => blocks.map(b => b.filter(Boolean).join('\n')).filter(Boolean).join('\n\n');
+
+function build() {
+  // Designen från 2026-12-23: personen, loggan, sist bolaget med adress, eventuell växel och webb.
+  const c = CO[country()];
+  const name = $('name').value.trim() || texts().pName;
+  const title = $('title').value.trim();
+  const mobile = fmtPhone($('mobile').value, country());
+  const email = $('email').value.trim();
+  const showPhone = $('showphone').checked;
+
+  const mobileLink = mobile && `<a href="tel:${tel(mobile)}" style="${LINK}">${esc(mobile)}</a>`;
+  const webLink = `<a href="https://www.${c.web}" style="color:#000000;text-decoration:underline;">www.${c.web}</a>`;
+
+  const person = [
+    `<span style="font-size:18px;line-height:23px;font-weight:bold;">${esc(name)}</span>`,
+    title && `<span style="font-size:15px;line-height:20px;">${esc(title)}</span>`,
+    mobileLink,
+    email && `<a href="mailto:${esc(email)}" style="${LINK}">${esc(email)}</a>`,
+  ].filter(Boolean);
+  const logo = `<a href="https://www.${c.web}"><img src="${LOGO.src}" width="${LOGO.w}" height="${LOGO.h}" alt="Barkonsult" ` +
+    `style="display:block;border:0;width:${LOGO.w}px;height:${LOGO.h}px;font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:bold;line-height:${LOGO.h}px;color:#000000;"></a>`;
+  const company = [
+    'Barkonsult', esc(c.street), esc(c.city),
+    showPhone && `${c.phoneLabel} <a href="tel:${tel(c.phone)}" style="${LINK}">${esc(c.phone)}</a>`,
+    webLink,
+  ].filter(Boolean);
+
+  // Svar: namn, titel, mobil och bolaget – ingen logga, ingen adress.
+  const reply = [`<span style="font-weight:bold;">${esc(name)}</span>`, title && esc(title), mobileLink, 'Barkonsult'].filter(Boolean);
+
+  return {
+    html: table(row(person.join('<br>'), true) + row(logo, true) + row(company.join('<br>'), false)),
+    text: lines([name, title, mobile, email], ['Barkonsult', c.street, c.city, showPhone && `${c.phoneLabel} ${c.phone}`, `www.${c.web}`]),
+    replyHtml: table(row(reply.join('<br>'), false)),
+    replyText: lines([name, title, mobile, 'Barkonsult']),
+    // Mobilen (Outlook-appen): kort textsignatur utan adress.
+    mobileText: lines([name, title, mobile, email], ['Barkonsult', `www.${c.web}`]),
+  };
+}
+
+// ---------- Visning och status ----------
+
+// Statusrad under knappen: röd vid fel, grön när det är kopierat.
+function say(id, text, isError) {
+  const el = $(id);
+  el.textContent = text || '';
+  el.className = 'status' + (text ? (isError ? ' err' : ' ok') : '');
+}
+// Markera ett fält som fel: röd ram, aria-invalid och felet i fältets hjälptext (som skärmläsaren läser upp).
+function markInvalid(field, message) {
+  const hint = $('hint-' + field);
+  if (message) {
+    $(field).setAttribute('aria-invalid', 'true');
+    hint.textContent = message;
+    hint.classList.add('err');
+  } else {
+    $(field).removeAttribute('aria-invalid');
+    hint.innerHTML = texts()[hint.dataset.t];
+    hint.classList.remove('err');
+  }
+}
+
+function render() {
+  const b = build();
+  $('preview').innerHTML = b.html;
+  $('previewReply').innerHTML = b.replyHtml;
+  $('ptext').textContent = b.mobileText;
+  // Länkarna i förhandsvisningen är bara exempel – hoppa över dem med Tab.
+  document.querySelectorAll('.preview a').forEach(a => { a.tabIndex = -1; });
+  ['status', 'status2', 'status3'].forEach(id => say(id));
+}
+
+function showTab(mobile) {
+  $('tab-desk').setAttribute('aria-selected', String(!mobile));
+  $('tab-mob').setAttribute('aria-selected', String(mobile));
+  $('tab-desk').tabIndex = mobile ? -1 : 0;
+  $('tab-mob').tabIndex = mobile ? 0 : -1;
+  $('p-desk').hidden = mobile;
+  $('p-mob').hidden = !mobile;
+}
+
+// ---------- Kopiering ----------
+
+// Tvätta fälten och kontrollera dem. Visar vad som är fel och returnerar false om något saknas.
+function ready(status) {
+  const t = texts();
+  $('name').value = fixName($('name').value);
+  $('title').value = fixTitle($('title').value);
+  $('email').value = fullEmail($('email').value, country());
+  render();
+  ['name', 'mobile', 'email'].forEach(f => markInvalid(f));
+  const problem =
+    !$('name').value ? ['name', t.needName] :
+    !okPhone($('mobile').value, country()) ? ['mobile', t.badPhone] :
+    !okEmail($('email').value) ? ['email', t.badEmail] : null;
+  if (!problem) return true;
+  const [field, message] = problem;
+  say(status, message, true);
+  markInvalid(field, message);
+  $(field).focus();
+  return false;
+}
+
+function selectNode(el) {
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const sel = getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
+// Efter kopiering: lyft fram steg 3.
+function highlight(id) {
+  const el = $(id);
+  el.classList.remove('flash');
+  void el.offsetWidth;   // starta om animationen
+  el.classList.add('flash');
+  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'nearest' });
+}
+
+// Kopiera till urklipp. Går det inte: markera förhandsvisningen så att man kan trycka Ctrl+C själv.
+async function copy({ html, text }, previewId, status, stepsId) {
+  if (!ready(status)) return;
+  const t = texts();
+  const b = build();
+  try {
+    if (html) {
+      await navigator.clipboard.write([new ClipboardItem({
+        'text/html': new Blob([b[html]], { type: 'text/html' }),
+        'text/plain': new Blob([b[text]], { type: 'text/plain' }),
+      })]);
+    } else {
+      await navigator.clipboard.writeText(b[text]);
+    }
+    say(status, t.copied);
+  } catch (e) {
+    selectNode($(previewId));
+    say(status, t.selected);
+  }
+  highlight(stepsId);
+}
+
+// ---------- Händelser ----------
+
+$('copy').addEventListener('click', () => copy({ html: 'html', text: 'text' }, 'preview', 'status', 'steps'));
+$('copyReply').addEventListener('click', () => copy({ html: 'replyHtml', text: 'replyText' }, 'previewReply', 'status3', 'steps'));
+$('copyText').addEventListener('click', () => copy({ text: 'mobileText' }, 'ptext', 'status2', 'stepsM'));
+
+$('useReply').addEventListener('change', () => {
+  $('replyBox').hidden = !$('useReply').checked;
+  renderSteps();
+});
+
+$('tab-desk').addEventListener('click', () => showTab(false));
+$('tab-mob').addEventListener('click', () => showTab(true));
+document.querySelector('.tabs').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const toMobile = $('tab-desk').getAttribute('aria-selected') === 'true';
+  showTab(toMobile);
+  $(toMobile ? 'tab-mob' : 'tab-desk').focus();
+});
+
+$('f').addEventListener('input', e => {
+  if ($('hint-' + e.target.id)) markInvalid(e.target.id);
+  render();
+});
+$('company').addEventListener('change', () => {
+  applyLang();
+  ['name', 'mobile', 'email'].forEach(f => markInvalid(f));   // hjälptexterna har bytt språk
+  render();
+});
+// När man lämnar ett fält: snygga till och markera direkt om något är fel.
+$('name').addEventListener('blur', () => { $('name').value = fixName($('name').value); render(); });
+$('title').addEventListener('blur', () => { $('title').value = fixTitle($('title').value); render(); });
+$('mobile').addEventListener('blur', () => {
+  const v = fmtPhone($('mobile').value, country());
+  if (v) $('mobile').value = v;
+  render();
+  if (!okPhone($('mobile').value, country())) markInvalid('mobile', texts().badPhone);
+});
+$('email').addEventListener('blur', () => {
+  $('email').value = fullEmail($('email').value, country());
+  render();
+  if (!okEmail($('email').value)) markInvalid('email', texts().badEmail);
+});
+
+// ---------- Start ----------
+
+// Land efter webbläsarens språk.
+const browserLang = (navigator.languages || [navigator.language || ''])
+  .map(l => l.toLowerCase())
+  .find(l => /^(sv|nb|nn|no|da)/.test(l)) || '';
+$('company').value = /^(nb|nn|no)/.test(browserLang) ? 'NO' : browserLang.startsWith('da') ? 'DK' : 'SE';
+applyLang();
+render();
+// Mobilfliken för telefoner och surfplattor, även i liggande läge: fingerstyrd skärm vars kortaste sida
+// är högst 1024 px (iPad Pro). Bärbara datorer med pekskärm har mus som primär pekare och får datorfliken.
+const touchDevice = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 1024;
+showTab(touchDevice);
+</script>
+</body>
+</html>
